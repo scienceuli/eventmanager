@@ -477,10 +477,19 @@ class FilteredEventListView(ListView):
         # instantiate a filterset and save it as an attribute
         # on the view instance for later.
 
-        # if no date_range_min is given, queryset is filtered by actual date
+        # if no date_range_min is given, queryset is filtered by actual date;
+        # for categories with show_complete_year all events of the current
+        # year are shown (including past ones)
         date_min = self.request.GET.get("first_day_min", None)
         if date_min is None:
-            queryset = queryset.filter(first_day__gte=date.today())
+            today = date.today()
+            queryset = queryset.filter(
+                Q(first_day__gte=today)
+                | Q(
+                    category__show_complete_year=True,
+                    first_day__gte=date(today.year, 1, 1),
+                )
+            )
 
         self.filterset = self.filterset_class(self.request.GET, queryset=queryset)
 

@@ -196,6 +196,10 @@ class EventCategory(BaseModel):
         default=True,
         help_text="gibt an, ob die Kachel auf der Startseite grundsätzlich gezeigt werden soll. Es werden aber nur die Kacheln angezeigt, zu denen auch eine Veranstaltung besteht.",
     )
+    show_complete_year = models.BooleanField(
+        default=False,
+        help_text="gibt an, ob für diese Kategorie das ganze Jahr angezeigt werden soll.",
+    )
     registration = models.BooleanField(verbose_name="Anmeldung möglich", default=True)
 
     objects = models.Manager()
