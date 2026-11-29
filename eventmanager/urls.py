@@ -88,6 +88,7 @@ urlpatterns = [
     path("vfllnl/", include("vfllnl.urls")),
     path("feedback/", include("event_feedback.urls")),
     path("dashboard/", include("dashboard.urls")),
+    path("event_stats/", include("event_stats.urls")),
     path("ckeditor/", include("ckeditor_uploader.urls")),
     path("<int:event_id>/pdf/", admin_event_pdf, name="admin-event-pdf"),
     re_path(r"hitcount/", include(("hitcount.urls", "hitcount"), namespace="hitcount")),

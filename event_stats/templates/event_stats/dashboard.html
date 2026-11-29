@@ -1,0 +1,250 @@
+{% extends 'base/base.html' %}
+{% block title %}Veranstaltungsstatistik{% endblock title %}
+
+{% block extra_head %}
+<meta name="robots" content="noindex, nofollow">
+<style>
+  .es-root {
+    --surface-1: #fcfcfb;
+    --surface-2: #f3f3f1;
+    --border: #e4e3df;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #7a7974;
+    --series-1: #2a78d6;
+    --track: #cde2fb;
+    --critical: #c62828;
+    color: var(--text-primary);
+    max-width: 1280px;
+    margin: 1.5rem auto 3rem;
+    padding: 0 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .es-root h1 { font-size: 1.6rem; font-weight: 700; margin: 0; }
+  .es-root h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 .25rem; }
+  .es-sub { color: var(--text-secondary); font-size: .9rem; margin: 0 0 .75rem; }
+  .es-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.25rem; }
+  .es-filter label { color: var(--text-secondary); font-size: .85rem; margin-right: .4rem; }
+  .es-filter select { border: 1px solid var(--border); border-radius: 6px; padding: .3rem 2rem .3rem .6rem; background-color: var(--surface-1); }
+
+  .es-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin-bottom: 1.75rem; }
+  .es-tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: .85rem 1rem; }
+  .es-tile .label { color: var(--text-secondary); font-size: .82rem; }
+  .es-tile .value { font-size: 1.75rem; font-weight: 600; line-height: 1.2; margin-top: .2rem; }
+  .es-tile .note { color: var(--text-muted); font-size: .78rem; margin-top: .15rem; }
+
+  .es-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.1rem; margin-bottom: 1.5rem; }
+  .es-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.5rem; }
+  .es-grid2 .es-card { margin-bottom: 0; }
+  .es-scroll { overflow-x: auto; }
+  .es-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .es-table th { text-align: left; font-weight: 600; color: var(--text-secondary); font-size: .78rem; padding: .45rem .5rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .es-table td { padding: .45rem .5rem; border-bottom: 1px solid var(--surface-2); vertical-align: middle; }
+  .es-table tr:hover td { background: var(--surface-2); }
+  .es-table .num { text-align: right; white-space: nowrap; }
+  .es-table .muted { color: var(--text-muted); }
+  .es-table .nowrap { white-space: nowrap; }
+
+  /* inline bar: thin, 4px rounded data-end, square at baseline */
+  .es-bar { display: flex; align-items: center; gap: .5rem; min-width: 140px; }
+  .es-bar .track { flex: 1; height: 10px; }
+  .es-bar .fill { height: 10px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .es-bar .val { min-width: 3.2rem; text-align: right; }
+  /* meter: track is a lighter step of the same ramp */
+  .es-meter .track { background: var(--track); border-radius: 0 4px 4px 0; }
+
+  .es-badge { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; padding: .05rem .45rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); white-space: nowrap; }
+  .es-badge.critical { color: var(--critical); border-color: currentColor; }
+  .es-empty { color: var(--text-muted); font-style: italic; padding: .5rem 0; }
+  details > summary { cursor: pointer; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary h2::before { content: "▸ "; color: var(--text-muted); }
+  details[open] > summary h2::before { content: "▾ "; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<main class="es-root">
+
+  <div class="es-head">
+    <div>
+      <h1>Veranstaltungsstatistik</h1>
+      <p class="es-sub">Nur aggregierte Zahlen – keine personenbezogenen Daten. Stand: {{ today|date:"d.m.Y" }}</p>
+    </div>
+    <form method="get" class="es-filter">
+      <label for="jahr">Jahr</label>
+      <select id="jahr" name="jahr" onchange="this.form.submit()">
+        <option value="alle" {% if not selected_year %}selected{% endif %}>alle Jahre</option>
+        {% for y in year_list %}
+        <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+      <noscript><button type="submit">anzeigen</button></noscript>
+    </form>
+  </div>
+
+  {# ---------- KPI tiles ---------- #}
+  <section class="es-tiles" aria-label="Kennzahlen">
+    <div class="es-tile">
+      <div class="label">Kommende Veranstaltungen</div>
+      <div class="value">{{ kpis.upcoming_count }}</div>
+      <div class="note">{{ kpis.upcoming_full }} ausgebucht</div>
+    </div>
+    <div class="es-tile">
+      <div class="label">Anmeldungen (kommende)</div>
+      <div class="value">{{ kpis.upcoming_registered }}</div>
+      <div class="note">+ {{ kpis.upcoming_waiting }} auf Warteliste</div>
+    </div>
+    <div class="es-tile">
+      <div class="label">Auslastung (kommende)</div>
+      <div class="value">{% if kpis.upcoming_occupancy is not None %}{{ kpis.upcoming_occupancy }} %{% else %}–{% endif %}</div>
+      <div class="note">Anmeldungen / Kapazität</div>
+    </div>
+    <div class="es-tile">
+      <div class="label">Stattfindend {% if selected_year %}{{ selected_year }}{% else %}gesamt{% endif %}</div>
+      <div class="value">{{ kpis.held_count }}</div>
+      <div class="note">{{ kpis.held_registered }} Anmeldungen</div>
+    </div>
+    <div class="es-tile">
+      <div class="label">Abgesagt {% if selected_year %}{{ selected_year }}{% else %}gesamt{% endif %}</div>
+      <div class="value">{{ kpis.cancelled_count }}</div>
+      <div class="note">Absagequote {{ kpis.cancel_rate }} %</div>
+    </div>
+  </section>
+
+  {# ---------- Upcoming ---------- #}
+  <section class="es-card">
+    <h2>Kommende Veranstaltungen</h2>
+    <p class="es-sub">Ab heute, ohne abgesagte. Anmeldungen = angemeldet, nimmt teil, teilgenommen, nicht erschienen.</p>
+    {% if upcoming_events %}
+    <div class="es-scroll">
+      <table class="es-table">
+        <thead><tr>
+          <th>Datum</th><th>Veranstaltung</th><th>Kategorie</th><th>Format</th>
+          <th class="num">Kapazität</th><th class="num">Anmeldungen</th><th class="num">Warteliste</th>
+          <th class="num">frei</th><th>Auslastung</th>
+        </tr></thead>
+        <tbody>
+        {% for e in upcoming_events %}
+          {% include "event_stats/_event_row.html" with show_occupancy=True %}
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="es-empty">Keine kommenden Veranstaltungen.</p>{% endif %}
+  </section>
+
+  {# ---------- Year + category summaries ---------- #}
+  <div class="es-grid2">
+    <section class="es-card">
+      <h2>Anmeldungen pro Jahr</h2>
+      <p class="es-sub">Nur nicht abgesagte Veranstaltungen.</p>
+      <div class="es-scroll">
+        <table class="es-table">
+          <thead><tr>
+            <th>Jahr</th><th class="num">Veranst.</th><th class="num">abgesagt</th>
+            <th class="num">Ø Anm.</th><th>Anmeldungen</th>
+          </tr></thead>
+          <tbody>
+          {% for r in by_year %}
+            <tr>
+              <td>{{ r.year }}</td>
+              <td class="num">{{ r.num_events }}</td>
+              <td class="num">{{ r.num_cancelled }} <span class="muted">({{ r.cancel_rate }} %)</span></td>
+              <td class="num">{{ r.avg_registered }}</td>
+              <td>
+                <div class="es-bar" title="{{ r.year }}: {{ r.num_registered }} Anmeldungen">
+                  <div class="track"><div class="fill" style="width: {{ r.bar }}%"></div></div>
+                  <span class="val">{{ r.num_registered }}</span>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="es-empty">Keine Daten.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="es-card">
+      <h2>Nach Kategorie {% if selected_year %}({{ selected_year }}){% else %}(alle Jahre){% endif %}</h2>
+      <p class="es-sub">Anmeldungen nur bei nicht abgesagten Veranstaltungen.</p>
+      <div class="es-scroll">
+        <table class="es-table">
+          <thead><tr>
+            <th>Kategorie</th><th class="num">Veranst.</th><th class="num">abgesagt</th><th>Anmeldungen</th>
+          </tr></thead>
+          <tbody>
+          {% for r in by_category %}
+            <tr>
+              <td>{{ r.category }}</td>
+              <td class="num">{{ r.num_events }}</td>
+              <td class="num">{{ r.num_cancelled }}</td>
+              <td>
+                <div class="es-bar" title="{{ r.category }}: {{ r.num_registered }} Anmeldungen">
+                  <div class="track"><div class="fill" style="width: {{ r.bar }}%"></div></div>
+                  <span class="val">{{ r.num_registered }}</span>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="es-empty">Keine Daten.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div style="height:1.5rem"></div>
+
+  {# ---------- Not cancelled ---------- #}
+  <details class="es-card" open>
+    <summary>
+      <h2>Stattfindende Veranstaltungen {% if selected_year %}{{ selected_year }}{% endif %} ({{ not_cancelled_events|length }})</h2>
+    </summary>
+    <p class="es-sub">Alle nicht abgesagten Veranstaltungen (inkl. verschobene), neueste zuerst.</p>
+    {% if not_cancelled_events %}
+    <div class="es-scroll">
+      <table class="es-table">
+        <thead><tr>
+          <th>Datum</th><th>Veranstaltung</th><th>Kategorie</th><th>Format</th>
+          <th class="num">Kapazität</th><th class="num">Anmeldungen</th><th class="num">Warteliste</th>
+          <th class="num">storniert</th><th>Auslastung</th>
+        </tr></thead>
+        <tbody>
+        {% for e in not_cancelled_events %}
+          {% include "event_stats/_event_row.html" with show_occupancy=True show_member_cancelled=True %}
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="es-empty">Keine Veranstaltungen.</p>{% endif %}
+  </details>
+
+  {# ---------- Cancelled ---------- #}
+  <details class="es-card" open>
+    <summary>
+      <h2>Abgesagte Veranstaltungen {% if selected_year %}{{ selected_year }}{% endif %} ({{ cancelled_events|length }})</h2>
+    </summary>
+    <p class="es-sub">Status „abgesagt“. Anmeldungen = Stand zum Zeitpunkt der Absage.</p>
+    {% if cancelled_events %}
+    <div class="es-scroll">
+      <table class="es-table">
+        <thead><tr>
+          <th>Datum</th><th>Veranstaltung</th><th>Kategorie</th><th>Format</th>
+          <th class="num">Kapazität</th><th class="num">Anmeldungen</th><th class="num">Warteliste</th>
+          <th class="num">storniert</th>
+        </tr></thead>
+        <tbody>
+        {% for e in cancelled_events %}
+          {% include "event_stats/_event_row.html" with show_member_cancelled=True %}
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="es-empty">Keine abgesagten Veranstaltungen.</p>{% endif %}
+  </details>
+
+</main>
+{% endblock content %}

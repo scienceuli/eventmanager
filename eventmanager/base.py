@@ -110,6 +110,7 @@ INSTALLED_APPS = [
     "invoices.apps.InvoicesConfig",
     "utilities.apps.UtilitiesConfig",
     "event_feedback.apps.EventFeedbackConfig",
+    "event_stats.apps.EventStatsConfig",
 ]
 
 MIDDLEWARE = [
@@ -264,6 +265,10 @@ SILENCED_SYSTEM_CHECKS = ["security.W019"]
 # GRAPPELLI setting
 
 GRAPPELLI_ADMIN_TITLE = "FOBI Eventmanager"
+# Event statistics dashboard (only for users in group "dashboard").
+# Not linked anywhere -- the URL has to be known. Override per environment.
+EVENT_STATS_URL_PATH = os.environ.get("EVENT_STATS_URL_PATH", "intern/statistik/")
+
 GRAPPELLI_INDEX_DASHBOARD = "eventmanager.dashboard.CustomIndexDashboard"
 
 # REST FRAMEWORK

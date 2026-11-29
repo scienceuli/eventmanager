@@ -1,0 +1,29 @@
+<tr>
+  <td class="nowrap">{% if e.first_day %}{{ e.first_day|date:"d.m.Y" }}{% if e.last_day and e.last_day != e.first_day %} – {{ e.last_day|date:"d.m.Y" }}{% endif %}{% else %}<span class="muted">offen</span>{% endif %}</td>
+  <td>
+    {{ e.name }}
+    {% if e.status == "deleted" %}<span class="es-badge">verschoben</span>{% endif %}
+    {% if e.pub_status != "PUB" %}<span class="es-badge">{{ e.pub_status|lower }}</span>{% endif %}
+  </td>
+  <td>{{ e.category }}</td>
+  <td>{{ e.eventformat }}</td>
+  <td class="num">{{ e.capacity }}</td>
+  <td class="num">{{ e.num_registered }}</td>
+  <td class="num">{{ e.num_waiting }}</td>
+  {% if show_member_cancelled %}
+  <td class="num">{{ e.num_member_cancelled }}</td>
+  {% else %}
+  <td class="num">{{ e.free_places }}</td>
+  {% endif %}
+  {% if show_occupancy %}
+  <td>
+    {% if e.occupancy is not None %}
+    <div class="es-bar es-meter" title="{{ e.num_registered }} von {{ e.capacity }} Plätzen">
+      <div class="track"><div class="fill" style="width: {{ e.occupancy_bar }}%"></div></div>
+      <span class="val">{{ e.occupancy }} %</span>
+    </div>
+    {% if e.occupancy >= 100 %}<span class="es-badge critical">● ausgebucht</span>{% endif %}
+    {% else %}<span class="muted">–</span>{% endif %}
+  </td>
+  {% endif %}
+</tr>
