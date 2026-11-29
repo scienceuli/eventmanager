@@ -141,6 +141,9 @@ def create_mail(invoice):
         "costs": invoice.amount,
     }
     template_name = invoice_dict[invoice_type]["template"]
+    if invoice_type == "i" and order.employed:
+        # employer-paid participation
+        template_name = "invoice_employed"
     template = get_email_template(template_name)
     text_template = getattr(template, "text_template", "")
     if not text_template:

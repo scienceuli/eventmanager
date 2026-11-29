@@ -67,6 +67,8 @@ ATTENTION_CHOICES = (
     ("vfll", "VFLL-Website oder -Blog"),
     ("pers", "persönliche Einladung"),
     ("info", "Info einer anderen Organisation"),
+    ("social", "Social Media"),
+    ("linkedin", "LinkedIn"),
 )
 
 TAKES_PART_CHOICES = (

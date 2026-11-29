@@ -51,7 +51,7 @@ def payment_completed(order_id):
     # print("payment_type", order.payment_type)
 
     if order.payment_type == "r":
-        template_name = "invoice"
+        template_name = "invoice_employed" if order.employed else "invoice"
     elif order.payment_type == "p":
         template_name = "paypal"
 

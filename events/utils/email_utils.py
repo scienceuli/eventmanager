@@ -127,10 +127,13 @@ def get_mail_to_admin_template_name(registration_form):
     return mail_to_admin_template_name
 
 
-def get_mail_to_member_template_name(registration_form, attend_status):
+def get_mail_to_member_template_name(registration_form, attend_status, employed=False):
     if registration_form == "s":
         if attend_status == "waiting":
             mail_to_member_template_name = "warteliste"
+        elif employed:
+            # employer-paid participation (EventMemberForm.employed)
+            mail_to_member_template_name = "bestaetigung_employed"
         else:
             mail_to_member_template_name = "bestaetigung"
     elif registration_form == "w":
@@ -148,10 +151,12 @@ def get_mail_to_member_template_name(registration_form, attend_status):
     return mail_to_member_template_name
 
 
-def send_registration_emails(event, form, formatting_dict, attend_status):
+def send_registration_emails(
+    event, form, formatting_dict, attend_status, employed=False
+):
     admin_template = get_mail_to_admin_template_name(event.registration_form)
     member_template = get_mail_to_member_template_name(
-        event.registration_form, attend_status
+        event.registration_form, attend_status, employed
     )
     vfll_sent = False
     if event.send_registration_mail_to_admin:

@@ -82,8 +82,15 @@ needed for the features that use them.
 
 ```sh
 python manage.py migrate
+python manage.py load_default_email_templates
 python manage.py createsuperuser
 ```
+
+`load_default_email_templates` creates the default email templates from
+`events/fixtures/default_email_templates.json` that do not exist yet
+(matched by name; existing templates are never changed). To refresh the
+fixture from production, run there
+`python manage.py load_default_email_templates --export` and copy the file back.
 
 ### Run
 
@@ -148,7 +155,7 @@ cp docker/env.example docker/.env   # fill in at least SECRET_KEY and ENCRYPT_KE
 docker compose up --build
 ```
 
-On start the `web` service runs `migrate` and `collectstatic`
+On start the `web` service runs `migrate`, `load_default_email_templates` and `collectstatic`
 (`docker/entrypoint.sh`). Create an admin user with:
 
 ```sh

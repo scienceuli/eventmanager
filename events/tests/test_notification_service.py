@@ -121,7 +121,11 @@ class SendNotificationEmailsTest(NotificationServiceTestBase):
         )
 
         mock_send.assert_called_once_with(
-            self.event, form, formatting_dict, self.member.attend_status
+            self.event,
+            form,
+            formatting_dict,
+            self.member.attend_status,
+            employed=self.member.employed,
         )
 
     @patch("events.services.notification_service.send_registration_emails")

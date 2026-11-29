@@ -10,6 +10,8 @@ chmod 750 "${PRIVATE_STORAGE_ROOT:-/data/private}"
 
 if [ "${RUN_MIGRATIONS:-0}" = "1" ]; then
     python manage.py migrate --noinput
+    # create default email templates that do not exist yet (by name)
+    python manage.py load_default_email_templates
     python manage.py collectstatic --noinput --verbosity 0
 fi
 

@@ -267,7 +267,9 @@
         </div>
 
         <div class="address">
+            {% if not order.employed %}
             {{order.firstname}} {{order.lastname}}<br />
+            {% endif %}
             {% if order.company %}
             {{ order.company }} <br />
             {% endif %}
@@ -305,6 +307,9 @@
                         {{ order.replacement_date }}
                         {% else %}
                         {% with event.event_days.all|first as first %}{{ first.start_date|date:"j. F Y"}}{% endwith %}{% if event.event_days.all|length > 1 %}&ndash;{{ event.get_last_day.start_date|date:"j. F Y" }}{% endif %}
+                        {% endif %}
+                        {% if order.employed %}
+                        | TeilnehmerIn: {{ order.firstname }} {{ order.lastname }}
                         {% endif %}
                         {% if event.category.name != "Onlineseminare" and event.location %}
                         | {{ event.location.title }}

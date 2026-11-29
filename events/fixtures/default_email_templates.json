@@ -1,0 +1,52 @@
+[
+  {
+    "name": "anmeldung",
+    "text_template": "Eine neue Anmeldung für eine VFLL-Veranstaltung ist eingegangen.\r\n\r\nVeranstaltung:\r\n\r\n{event} ({label})\r\nBeginn: {start} \r\n\r\nAnmeldedaten:\r\n\r\n{firstname} {lastname}\r\n{address_line}\r\nFirma: {company}\r\n{street}\r\n{postcode} {city}\r\n{email}\r\nTel: {phone}\r\n\r\nStatus: {attend_status}\r\n\r\nVFLL-Mitglied: {vfll}\r\nMitgliedschaften: {memberships}\r\nBildungsprämie: {education_bonus}\r\nAnm.: {message}\r\nFreitextfeld:\r\n{free_text_field}\r\nEinverständniserklärung {agree}\r\n\r\nAn die teilnehmende Person wurde bereits automatisch eine Anmeldebestätigung versendet.\r\n\r\nDiese E-Mail wurde automatisch erstellt.",
+    "html_template": ""
+  },
+  {
+    "name": "bestaetigung",
+    "text_template": "Guten Tag {academic} {firstname} {lastname},\r\n\r\nvielen Dank für Ihr Interesse an der VFLL-Fortbildung {event}, die am {start} unter der Leitung von {speaker_string} beginnt.\r\n\r\nHiermit bestätigen wir Ihre Anmeldung. \r\n\r\nSie haben sich mit den folgenden Daten angemeldet:\r\n\r\n{academic} {firstname} {lastname}\r\n{address_line}\r\n{street}\r\n{postcode} {city}\r\n{email}\r\n{phone}\r\n\r\n\r\n\r\nSobald der Anmeldeschluss verstrichen ist (nach dem {close_date}), versenden wir eine Einladung, darin finden Sie weitere Informationen zur Veranstaltung. \r\n\r\n{sponsors_string}\r\n \r\nOb Feedback, Seminarvorschläge oder Anregungen zum Bildungsprogramm des VFLL: Wir freuen uns, von Ihnen zu lesen (fortbildung@vfll.de).\r\n{survey_info}\r\n\r\nHerzliche Grüße\r\n\r\nIhr VFLL-Fortbildungsteam\r\n\r\n--\r\nVerband der Freien Lektorinnen und Lektoren e. V.\r\nFortbildungsteam\r\nFranz-Mehring-Platz 1, 10243 Berlin\r\nKontakt: fortbildung@vfll.de\r\nVeranstaltungskalender: https://veranstaltungskalender.vfll.de/\r\n\r\n\r\n----\r\nDiese E-Mail wurde automatisch erstellt. Bitte antworten Sie nicht auf diese E-Mail.",
+    "html_template": ""
+  },
+  {
+    "name": "confirmation",
+    "text_template": "Guten Tag {academic} {firstname} {lastname},\r\n\r\nanbei erhalten Sie Ihre Teilnahmebestätigung für das Seminar {event_name}.\r\n\r\nIhre VFLL-Akademie",
+    "html_template": ""
+  },
+  {
+    "name": "invoice",
+    "text_template": "Guten Tag {academic} {firstname} {lastname},\r\n\r\nvielen Dank für Ihr Interesse an der VFLL-Fortbildung {event_string}.\r\n\r\nIhrem Wunsch gemäß erfolgt die Bezahlung der Teilnahmekosten in Höhe von {costs} € auf Rechnung. Sie finden Ihre Rechnung mit allen Informationen, die für die Begleichung wichtig sind, im Anhang dieser E-Mail.\r\n  \r\nSie haben Fragen? Gern beantworten wir sie. Schreiben Sie uns bitte eine E-Mail an fortbildung@vfll.de. \r\n\r\nHerzliche Grüße\r\n\r\nIhr VFLL-Fortbildungsteam\r\n\r\n--\r\nVerband der Freien Lektorinnen und Lektoren e. V.\r\nFortbildungsteam\r\nFranz-Mehring-Platz 1, 10243 Berlin\r\nKontakt: fortbildung@vfll.de\r\nVeranstaltungskalender: https://veranstaltungskalender.vfll.de/\r\n\r\n----\r\nDiese E-Mail wurde automatisch erstellt. Bitte antworten Sie nicht auf diese E-Mail.",
+    "html_template": ""
+  },
+  {
+    "name": "reminder",
+    "text_template": "Guten Tag {firstname} {lastname},\r\n \r\nmit Datum vom {payment_date} haben wir Ihnen die Rechnung mit der Re-Nr. {order_number} (Veranstaltung/en: {events}) in Höhe von EUR {total_costs} zugeschickt. Leider konnten wir bislang keinen entsprechenden Geldeingang auf unserem Konto feststellen – oder haben wir diesen übersehen? Falls ja, möchten wir Sie bitten, uns mitzuteilen, wann Sie den Rechnungsbetrag an uns überwiesen haben, damit wir den Geldeingang nachvollziehen können. Falls nein, möchten wir Sie bitten, den Betrag umgehend an uns zu überweisen.\r\n  \r\nMit besten Grüßen\r\n\r\nVeronika Adelmann\r\nVFLL e. V. Geschäftsstelle\r\n\r\n\r\n----\r\nDiese E-Mail wurde automatisch erstellt.\r\nHeinrich-Albert-Str. 3 // 63916 Amorbach",
+    "html_template": ""
+  },
+  {
+    "name": "warteliste",
+    "text_template": "Guten Tag {academic} {firstname} {lastname},\r\n\r\nvielen Dank für Ihr Interesse an der VFLL-Fortbildung {event}, die am {start} unter der Leitung von {speaker_string} beginnt.\r\n\r\nBedauerlicherweise können wir Ihnen die Teilnahme nicht bestätigen, weil die Fortbildung ausgebucht ist. Aber Sie stehen auf der Warteliste! Sobald ein Platz frei wird, informieren wir Sie gleich. Es würde uns freuen, wenn Sie in diesem Fall an der Fortbildung teilnehmen können.\r\n\r\nSIe haben sich mit den folgenden Daten angemeldet:\r\n\r\n{academic} {firstname} {lastname}\r\n{address_line}\r\n{street}\r\n{postcode} {city}\r\n{email}\r\n{phone}\r\n\r\nOb Feedback, Seminarvorschläge oder Anregungen zum Bildungsprogramm des VFLL: Wir freuen uns, von Ihnen zu lesen (fortbildung@vfll.de).\r\n\r\nHerzliche Grüße\r\n\r\nIhr VFLL-Fortbildungsteam\r\n\r\n--\r\nVerband der Freien Lektorinnen und Lektoren e. V.\r\nFortbildungsteam\r\nFranz-Mehring-Platz 1, 10243 Berlin\r\nKontakt: fortbildung@vfll.de\r\nVeranstaltungskalender: https://veranstaltungskalender.vfll.de/\r\n\r\n\r\n----\r\nDiese E-Mail wurde automatisch erstellt. Bitte antworten Sie nicht auf diese E-Mail.",
+    "html_template": ""
+  },
+  {
+    "name": "wc_anmeldung",
+    "text_template": "Eine neue Anmeldung für eine Willkommensveranstaltung ist eingegangen.\r\n\r\nVeranstaltung:\r\n\r\n{event} ({label})\r\nBeginn: {start} \r\n\r\nStatus: {attend_status}\r\n\r\nAnmeldedaten:\r\n{firstname} {lastname}\r\n\r\n{email}\r\n\r\nArt der Mitgliedschaft: {member_type}",
+    "html_template": ""
+  },
+  {
+    "name": "wc_bestaetigung",
+    "text_template": "Guten Tag {firstname} {lastname},\r\n\r\nvielen Dank für die Anmeldung zur Willkommensveranstaltung:\r\n{event}  \r\nBeginn: {start} \r\n\r\n\r\nHiermit bestätigen wir die Anmeldung. \r\n\r\nIhre Anmeldedaten:\r\n\r\n{firstname} {lastname}\r\n{email}\r\n\r\nMitgliedschaft: {member_type}\r\n \r\nIhr Feedback und Ihre Anregungen zum Veranstaltungskalender des VFLL können Sie gerne an fortbildung@vfll.de schicken. \r\n\r\nViele Grüße\r\nvom VFLL-Fortbildungsteam\r\n\r\n--\r\nVerband der Freien Lektorinnen und Lektoren e. V.\r\nFortbildungsteam\r\nFranz-Mehring-Platz 1, 10243 Berlin\r\nKontakt: fortbildung@vfll.de\r\nVeranstaltungskalender: https://veranstaltungskalender.vfll.de/\r\n\r\n\r\n----\r\nDiese E-Mail wurde automatisch erstellt.",
+    "html_template": ""
+  },
+  {
+    "name": "bestaetigung_employed",
+    "text_template": "Guten Tag {academic} {firstname} {lastname},\r\n\r\nvielen Dank für Ihr Interesse an der VFLL-Fortbildung {event}, die am {start} unter der Leitung von {speaker_string} beginnt.\r\n\r\nHiermit bestätigen wir Ihre Anmeldung. \r\n\r\nSie haben sich mit den folgenden Daten angemeldet:\r\n\r\n{academic} {firstname} {lastname}\r\n{address_line}\r\n{street}\r\n{postcode} {city}\r\n{email}\r\n{phone}\r\n\r\n\r\n\r\nSobald der Anmeldeschluss verstrichen ist (nach dem {close_date}), versenden wir eine Einladung, darin finden Sie weitere Informationen zur Veranstaltung. \r\n\r\n{sponsors_string}\r\n \r\nOb Feedback, Seminarvorschläge oder Anregungen zum Bildungsprogramm des VFLL: Wir freuen uns, von Ihnen zu lesen (fortbildung@vfll.de).\r\n{survey_info}\r\n\r\nHerzliche Grüße\r\n\r\nIhr VFLL-Fortbildungsteam\r\n\r\n--\r\nVerband der Freien Lektorinnen und Lektoren e. V.\r\nFortbildungsteam\r\nFranz-Mehring-Platz 1, 10243 Berlin\r\nKontakt: fortbildung@vfll.de\r\nVeranstaltungskalender: https://veranstaltungskalender.vfll.de/\r\n\r\n\r\n----\r\nDiese E-Mail wurde automatisch erstellt. Bitte antworten Sie nicht auf diese E-Mail.",
+    "html_template": ""
+  },
+  {
+    "name": "invoice_employed",
+    "text_template": "Guten Tag {academic} {firstname} {lastname},\r\n\r\nvielen Dank für Ihr Interesse an der VFLL-Fortbildung {event_string}.\r\n\r\nIhrem Wunsch gemäß erfolgt die Bezahlung der Teilnahmekosten in Höhe von {costs} € auf Rechnung. Sie finden Ihre Rechnung mit allen Informationen, die für die Begleichung wichtig sind, im Anhang dieser E-Mail.\r\n  \r\nSie haben Fragen? Gern beantworten wir sie. Schreiben Sie uns bitte eine E-Mail an fortbildung@vfll.de. \r\n\r\nHerzliche Grüße\r\n\r\nIhr VFLL-Fortbildungsteam\r\n\r\n--\r\nVerband der Freien Lektorinnen und Lektoren e. V.\r\nFortbildungsteam\r\nFranz-Mehring-Platz 1, 10243 Berlin\r\nKontakt: fortbildung@vfll.de\r\nVeranstaltungskalender: https://veranstaltungskalender.vfll.de/\r\n\r\n----\r\nDiese E-Mail wurde automatisch erstellt. Bitte antworten Sie nicht auf diese E-Mail.",
+    "html_template": ""
+  }
+]

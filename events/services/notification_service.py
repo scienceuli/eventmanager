@@ -10,6 +10,7 @@ class NotificationService:
             form,
             formatting_dict,
             member.attend_status,
+            employed=member.employed,
         )
 
         if vfll_sent:
