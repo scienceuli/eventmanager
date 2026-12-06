@@ -1100,8 +1100,43 @@ class EventForm(forms.ModelForm):
                 }
             )
 
+        # status is read-only in the admin -> take it from the instance
+        cancel_reason = self.cleaned_data.get("cancel_reason")
+        if cancel_reason and self.instance.status != "cancel":
+            raise forms.ValidationError(
+                {
+                    "cancel_reason": "Ein Absagegrund kann nur bei abgesagten Veranstaltungen angegeben werden."
+                }
+            )
+
     def clean_label(self):
         return clean_unique(self, "label")
+
+
+class CancelReasonForm(forms.Form):
+    """Reason is mandatory when an event is cancelled via the confirm page."""
+
+    cancel_reason = forms.ChoiceField(
+        label="Absagegrund",
+        choices=[("", "---------")] + list(Event.CANCEL_REASON_CHOICES),
+    )
+    cancel_other_reason = forms.CharField(
+        label="Anderer Absagegrund",
+        max_length=255,
+        required=False,
+        help_text="Pflichtfeld bei „Anderer Grund“.",
+        widget=forms.TextInput(attrs={"size": 60}),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        other = (cleaned_data.get("cancel_other_reason") or "").strip()
+        if cleaned_data.get("cancel_reason") == "oth" and not other:
+            self.add_error("cancel_other_reason", "Bitte den anderen Absagegrund angeben.")
+        cleaned_data["cancel_other_reason"] = (
+            other if cleaned_data.get("cancel_reason") == "oth" else ""
+        )
+        return cleaned_data
 
 
 class EventAdmin(InlineActionsModelAdminMixin, admin.ModelAdmin):
@@ -1167,6 +1202,7 @@ class EventAdmin(InlineActionsModelAdminMixin, admin.ModelAdmin):
         "eventformat",
         "category",
         "status",
+        "cancel_reason",
         "start_date",
         ("first_day", DateRangeFilter),
     )
@@ -1199,6 +1235,8 @@ class EventAdmin(InlineActionsModelAdminMixin, admin.ModelAdmin):
                     "category",
                     "eventformat",
                     "status",
+                    "cancel_reason",
+                    "cancel_other_reason",
                     "pub_status",
                     "edit_in_frontend",
                     "visible_to_groups",
@@ -1478,8 +1516,17 @@ class EventAdmin(InlineActionsModelAdminMixin, admin.ModelAdmin):
             "admin:%s_%s_changelist" % (obj._meta.app_label, obj._meta.model_name),
         )
 
-        if request.method == "POST":
+        reason_form = CancelReasonForm(
+            request.POST or None,
+            initial={
+                "cancel_reason": obj.cancel_reason,
+                "cancel_other_reason": obj.cancel_other_reason,
+            },
+        )
+        if request.method == "POST" and reason_form.is_valid():
             obj.status = "cancel"
+            obj.cancel_reason = reason_form.cleaned_data["cancel_reason"]
+            obj.cancel_other_reason = reason_form.cleaned_data["cancel_other_reason"]
             obj.save()
             for member in obj.members.all():
                 old_status = member.attend_status
@@ -1546,13 +1593,21 @@ class EventAdmin(InlineActionsModelAdminMixin, admin.ModelAdmin):
                 member_dict["order"] = order
                 member_list.append(member_dict)
 
-        context = {"event": obj, "members": member_list, "cancel_url": event_list_url}
+        context = {
+            "event": obj,
+            "members": member_list,
+            "cancel_url": event_list_url,
+            "reason_form": reason_form,
+        }
         return TemplateResponse(request, "admin/confirm_cancel_event.html", context)
 
     # cancel_event.short_description = "C"
 
     def reactivate_event(self, request, obj, parent_obj=None):
         obj.status = "active"
+        # a reactivated event has no cancel reason any more
+        obj.cancel_reason = ""
+        obj.cancel_other_reason = ""
         obj.save()
         event_list_url = reverse(
             "admin:%s_%s_changelist" % (obj._meta.app_label, obj._meta.model_name),

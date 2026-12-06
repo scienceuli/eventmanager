@@ -695,6 +695,29 @@ class Event(BaseModel, HitCountMixin):
     )
     status = models.CharField(choices=STATUS_CHOICES, max_length=10, default="active")
 
+    CANCEL_REASON_CHOICES = (
+        ("low", "Keine kostendeckende Durchführung möglich (zu geringe Teilnehmendenzahl)"),
+        ("ill", "Absage/Krankheit der Lehrperson"),
+        ("org", "Neuorganisation des Themas / der Veranstaltung"),
+        ("oth", "Anderer Grund"),
+    )
+    # empty = no reason (event not cancelled, or reason not entered yet)
+    cancel_reason = models.CharField(
+        "Absagegrund",
+        max_length=3,
+        choices=CANCEL_REASON_CHOICES,
+        blank=True,
+        default="",
+        help_text="Nur bei abgesagten Veranstaltungen.",
+    )
+    cancel_other_reason = models.CharField(
+        "Anderer Absagegrund",
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="Pflichtfeld, wenn Absagegrund = „Anderer Grund“.",
+    )
+
     students_number = models.PositiveSmallIntegerField(default=0, editable=False)
     confirmation_template = models.FileField(
         verbose_name="Vorlage Teilnahmebescheinigung (PDF)",
@@ -755,6 +778,14 @@ class Event(BaseModel, HitCountMixin):
         #    delta = self.end_date - self.start_date
         #    if delta.days >= 14:
         #        raise ValidationError(f"Das Event umfasst {delta.days} Tage! Korrekt?")
+        self.cancel_other_reason = (self.cancel_other_reason or "").strip()
+        if self.cancel_reason == "oth" and not self.cancel_other_reason:
+            raise ValidationError(
+                {"cancel_other_reason": "Bitte den anderen Absagegrund angeben."}
+            )
+        if self.cancel_reason != "oth":
+            # free text only makes sense for "Anderer Grund"
+            self.cancel_other_reason = ""
         if not self.pk:
             return
         if self.capacity < self.members.filter(attend_status="registered").count():

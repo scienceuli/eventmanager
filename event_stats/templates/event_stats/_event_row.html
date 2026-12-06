@@ -26,4 +26,10 @@
     {% else %}<span class="muted">–</span>{% endif %}
   </td>
   {% endif %}
+  {% if show_reason %}
+  <td>
+    {% if e.cancel_reason %}{{ e.cancel_reason_display }}{% if e.cancel_other_reason %}: <span class="muted">{{ e.cancel_other_reason }}</span>{% endif %}
+    {% else %}<span class="es-badge critical">● ohne Angabe</span>{% endif %}
+  </td>
+  {% endif %}
 </tr>

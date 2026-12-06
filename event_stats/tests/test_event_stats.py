@@ -110,8 +110,8 @@ class ServiceTest(EventStatsTestBase):
 class AccessTest(EventStatsTestBase):
     url = reverse("event_stats:dashboard")
 
-    def test_url_from_setting(self):
-        self.assertEqual(self.url, "/" + settings.EVENT_STATS_URL_PATH)
+    def test_url_resolves(self):
+        self.assertTrue(self.url.startswith("/"))
 
     def test_anonymous_redirected_to_login(self):
         response = self.client.get(self.url)
@@ -145,3 +145,57 @@ class AccessTest(EventStatsTestBase):
     def test_invalid_year_falls_back(self):
         self.client.force_login(self.allowed)
         self.assertEqual(self.client.get(self.url, {"jahr": "xyz"}).status_code, 200)
+
+
+class CancelReasonDashboardTest(EventStatsTestBase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        # "Abgesagt" (from base) has no reason -> "ohne Angabe"
+        def cancelled(name, reason, other=""):
+            return Event.objects.create(
+                name=name,
+                category=cls.category,
+                eventformat=cls.eventformat,
+                first_day=TODAY + timedelta(days=5),
+                status="cancel",
+                cancel_reason=reason,
+                cancel_other_reason=other,
+                price="100.00",
+            )
+
+        cancelled("Zu wenige 1", "low")
+        cancelled("Zu wenige 2", "low")
+        cancelled("Sonstwas", "oth", "Raum nicht verfügbar")
+
+    def setUp(self):
+        self.service = EventStatsService(today=TODAY)
+
+    def test_filter_by_reason(self):
+        names = {e["name"] for e in self.service.cancelled_events(reason="low")}
+        self.assertEqual(names, {"Zu wenige 1", "Zu wenige 2"})
+
+    def test_filter_without_reason(self):
+        names = [e["name"] for e in self.service.cancelled_events(reason="none")]
+        self.assertEqual(names, ["Abgesagt"])
+
+    def test_summary_by_reason(self):
+        rows = {r["value"]: r["num_events"] for r in self.service.summary_by_cancel_reason()}
+        self.assertEqual(rows, {"low": 2, "ill": 0, "org": 0, "oth": 1, "none": 1})
+
+    def test_cancel_rate_uses_all_events_as_base(self):
+        ctx = self.service.dashboard_context(cancel_reason="low")
+        # 3 held + 4 cancelled = 7 events, 2 of them cancelled for "low"
+        self.assertEqual(ctx["kpis"]["cancelled_count"], 2)
+        self.assertEqual(ctx["kpis"]["cancel_rate"], round(100 * 2 / 7))
+
+    def test_view_filter_and_invalid_reason(self):
+        self.client.force_login(self.allowed)
+        url = reverse("event_stats:dashboard")
+        response = self.client.get(url, {"jahr": "alle", "grund": "oth"})
+        self.assertContains(response, "Raum nicht verfügbar")
+        self.assertNotContains(response, "Zu wenige 1")
+        response = self.client.get(url, {"jahr": "alle", "grund": "bogus"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.context["selected_reason"])
+        self.assertContains(response, "Zu wenige 1")

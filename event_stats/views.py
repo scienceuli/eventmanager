@@ -5,7 +5,7 @@ from django.http import Http404
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 
-from .services import EventStatsService
+from .services import EventStatsService, cancel_reason_options
 
 DASHBOARD_GROUP = "dashboard"
 
@@ -47,8 +47,15 @@ def stats_dashboard(request):
     default_year = service.today.year if service.today.year in year_list else None
     year = _parse_year(request.GET.get("jahr"), year_list, default_year)
 
-    context = service.dashboard_context(year=year)
+    valid_reasons = {value for value, _ in cancel_reason_options()}
+    reason = request.GET.get("grund") or None
+    if reason not in valid_reasons:
+        reason = None
+
+    context = service.dashboard_context(year=year, cancel_reason=reason)
     context["selected_year"] = year
+    context["selected_reason"] = reason
+    context["selected_reason_label"] = dict(cancel_reason_options()).get(reason, "")
     context["today"] = service.today
 
     response = render(request, "event_stats/dashboard.html", context)

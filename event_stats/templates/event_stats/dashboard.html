@@ -25,6 +25,7 @@
   .es-sub { color: var(--text-secondary); font-size: .9rem; margin: 0 0 .75rem; }
   .es-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.25rem; }
   .es-filter label { color: var(--text-secondary); font-size: .85rem; margin-right: .4rem; }
+  .es-filter select { max-width: 22rem; }
   .es-filter select { border: 1px solid var(--border); border-radius: 6px; padding: .3rem 2rem .3rem .6rem; background-color: var(--surface-1); }
 
   .es-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin-bottom: 1.75rem; }
@@ -55,6 +56,9 @@
 
   .es-badge { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; padding: .05rem .45rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); white-space: nowrap; }
   .es-badge.critical { color: var(--critical); border-color: currentColor; }
+  .es-link { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; }
+  .es-link:hover { text-decoration-color: currentColor; }
+  .es-table tr.es-selected td { background: var(--surface-2); font-weight: 600; }
   .es-empty { color: var(--text-muted); font-style: italic; padding: .5rem 0; }
   details > summary { cursor: pointer; list-style: none; }
   details > summary::-webkit-details-marker { display: none; }
@@ -77,6 +81,13 @@
         <option value="alle" {% if not selected_year %}selected{% endif %}>alle Jahre</option>
         {% for y in year_list %}
         <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+      <label for="grund" style="margin-left:.75rem">Absagegrund</label>
+      <select id="grund" name="grund" onchange="this.form.submit()">
+        <option value="" {% if not selected_reason %}selected{% endif %}>alle</option>
+        {% for value, label in cancel_reason_options %}
+        <option value="{{ value }}" {% if value == selected_reason %}selected{% endif %}>{{ label|truncatechars:45 }}</option>
         {% endfor %}
       </select>
       <noscript><button type="submit">anzeigen</button></noscript>
@@ -108,7 +119,7 @@
     <div class="es-tile">
       <div class="label">Abgesagt {% if selected_year %}{{ selected_year }}{% else %}gesamt{% endif %}</div>
       <div class="value">{{ kpis.cancelled_count }}</div>
-      <div class="note">Absagequote {{ kpis.cancel_rate }} %</div>
+      <div class="note">{% if selected_reason %}Grund: {{ selected_reason_label|truncatechars:28 }} · {% endif %}{{ kpis.cancel_rate }} % aller Veranst.</div>
     </div>
   </section>
 
@@ -222,23 +233,51 @@
     {% else %}<p class="es-empty">Keine Veranstaltungen.</p>{% endif %}
   </details>
 
+  {# ---------- Cancel reasons ---------- #}
+  <section class="es-card">
+    <h2>Absagegründe {% if selected_year %}({{ selected_year }}){% else %}(alle Jahre){% endif %}</h2>
+    <p class="es-sub">Anzahl abgesagter Veranstaltungen je Grund. Klick auf einen Grund filtert die Liste unten.</p>
+    <div class="es-scroll">
+      <table class="es-table">
+        <thead><tr><th>Grund</th><th class="num">Anteil</th><th>Veranstaltungen</th></tr></thead>
+        <tbody>
+        {% for r in by_cancel_reason %}
+          <tr{% if r.value == selected_reason %} class="es-selected"{% endif %}>
+            <td><a class="es-link" href="?jahr={{ selected_year|default:'alle' }}&grund={{ r.value }}#abgesagt">{{ r.label }}</a>
+              {% if r.value == "none" and r.num_events %}<span class="es-badge critical">● bitte nachtragen</span>{% endif %}
+            </td>
+            <td class="num">{{ r.share }} %</td>
+            <td>
+              <div class="es-bar" title="{{ r.label }}: {{ r.num_events }}">
+                <div class="track"><div class="fill" style="width: {{ r.bar }}%"></div></div>
+                <span class="val">{{ r.num_events }}</span>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   {# ---------- Cancelled ---------- #}
-  <details class="es-card" open>
+  <details class="es-card" id="abgesagt" open>
     <summary>
-      <h2>Abgesagte Veranstaltungen {% if selected_year %}{{ selected_year }}{% endif %} ({{ cancelled_events|length }})</h2>
+      <h2>Abgesagte Veranstaltungen {% if selected_year %}{{ selected_year }}{% endif %} ({{ cancelled_events|length }}){% if selected_reason %} – {{ selected_reason_label }}{% endif %}</h2>
     </summary>
-    <p class="es-sub">Status „abgesagt“. Anmeldungen = Stand zum Zeitpunkt der Absage.</p>
+    <p class="es-sub">Status „abgesagt“. Beim Absagen werden alle Anmeldungen storniert – sie erscheinen daher unter „storniert“.
+      {% if selected_reason %}<a class="es-link" href="?jahr={{ selected_year|default:'alle' }}#abgesagt">Filter aufheben</a>{% endif %}</p>
     {% if cancelled_events %}
     <div class="es-scroll">
       <table class="es-table">
         <thead><tr>
           <th>Datum</th><th>Veranstaltung</th><th>Kategorie</th><th>Format</th>
           <th class="num">Kapazität</th><th class="num">Anmeldungen</th><th class="num">Warteliste</th>
-          <th class="num">storniert</th>
+          <th class="num">storniert</th><th>Absagegrund</th>
         </tr></thead>
         <tbody>
         {% for e in cancelled_events %}
-          {% include "event_stats/_event_row.html" with show_member_cancelled=True %}
+          {% include "event_stats/_event_row.html" with show_member_cancelled=True show_reason=True %}
         {% endfor %}
         </tbody>
       </table>

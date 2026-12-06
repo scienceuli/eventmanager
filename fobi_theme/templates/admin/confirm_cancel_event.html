@@ -33,6 +33,22 @@
 
         <form method="post">{% csrf_token %}
             <input type="hidden" name="object_id" value="{{ object.pk }}">
+            <fieldset class="grp-module">
+                <h2 class="grp-collapse-handler">Absagegrund (Pflicht)</h2>
+                {{ reason_form.non_field_errors }}
+                {% for field in reason_form %}
+                <div class="grp-row{% if field.errors %} grp-errors{% endif %}">
+                    <div class="l-2c-fluid l-d-4">
+                        <div class="c-1">{{ field.label_tag }}</div>
+                        <div class="c-2">
+                            {{ field }}
+                            {{ field.errors }}
+                            {% if field.help_text %}<p class="grp-help">{{ field.help_text }}</p>{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </fieldset>
             <div id="submit" class="grp-module grp-submit-row grp-fixed-footer">
 
 
