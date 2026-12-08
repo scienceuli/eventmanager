@@ -14,7 +14,6 @@ from django.contrib import admin, messages
 from decimal import Decimal
 
 from invoices.models import Invoice
-from django.core.files.storage import default_storage
 
 from utilities.pdf import render_to_pdf_directly
 
@@ -157,8 +156,9 @@ def export_pdfs_as_zip(modeladmin, request, queryset):
                 file_path = invoice.pdf.name
                 file_name = os.path.basename(file_path)
 
-                # Read file from storage
-                with default_storage.open(file_path, "rb") as f:
+                # Read via the field's own storage (PrivateFileField ->
+                # PRIVATE_STORAGE_ROOT), not default_storage (MEDIA_ROOT)
+                with invoice.pdf.storage.open(file_path, "rb") as f:
                     file_data = f.read()
                     zip_file.writestr(file_name, file_data)
 

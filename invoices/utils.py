@@ -14,7 +14,6 @@ from django.db.models import Min
 from django.http import HttpResponse
 from django.core.files.base import ContentFile
 from django.template.loader import get_template
-from django.core.files.storage import default_storage
 
 
 
@@ -218,8 +217,9 @@ def create_pdf(invoice):
 
     # delete existing pdf
     # Delete old PDF file if it exists
-    if invoice.pdf and default_storage.exists(invoice.pdf.name):
-        default_storage.delete(invoice.pdf.name)
+    # (field's own storage: PrivateFileField lives in PRIVATE_STORAGE_ROOT)
+    if invoice.pdf and invoice.pdf.storage.exists(invoice.pdf.name):
+        invoice.pdf.storage.delete(invoice.pdf.name)
 
     template = get_template(pdf_template)
     html = template.render(context)
